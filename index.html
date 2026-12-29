@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta property="og:title" content="The Secretary への招待">
+<meta property="og:description" content="押すと、友達の夢へ行けます。">
+<title>The Secretary への招待</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14161c; color: #f2f2ed;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; line-height: 1.7; }
+  main { width: min(30rem, calc(100% - 3rem)); padding: 2rem 0; }
+  h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+  p { margin: .5rem 0; }
+  #code { font: 600 2.4rem/1.4 ui-monospace, Menlo, Consolas, monospace; margin: 1rem 0; user-select: all; }
+  #open, #copy { box-sizing: border-box; width: 100%; font: inherit; display: block; padding: .9rem; border-radius: 8px; background: #dba04a; color: #14161c;
+    font-weight: 700; text-align: center; text-decoration: none; }
+  #copy { margin-top: .75rem; background: none; color: #f2f2ed; border: 1px solid #6a6d75; cursor: pointer; }
+  #open:focus-visible, #copy:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .note { color: #b5b5af; font-size: .95rem; margin-top: 1.5rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="invite" hidden>
+    <h1>友達が夢で待っています</h1>
+    <p>ゲーム「The Secretary」を入れたパソコンで、下のボタンを押してください。</p>
+    <p id="code"></p>
+    <a id="open">友達の夢へ行く</a>
+    <button id="copy" type="button">コードをコピー</button>
+    <p class="note" id="help">ゲームが開かないときは、自分でゲームを始めて「友達の夢へ行く」を開き、上のコードを入れてください。</p>
+  </section>
+  <section id="broken">
+    <h1>リンクが正しくありません</h1>
+    <p>友達に、もう一度リンクを送ってもらってください。</p>
+  </section>
+</main>
+<script>
+  // コードは # の後ろにあるので、このページを置いたサーバーには送られない。
+  function show() {
+    const found = /^#([0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4})$/i.exec(location.hash);
+    document.getElementById("invite").hidden = !found;
+    document.getElementById("broken").hidden = !!found;
+    if (found) {
+      const code = found[1].toUpperCase();
+      document.getElementById("copy").textContent = "コードをコピー";
+      document.getElementById("code").textContent = code;
+      document.getElementById("open").href = "secretary://join/" + code;
+    }
+  }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(document.getElementById("code").textContent);
+      document.getElementById("copy").textContent = "コピーしました";
+    } catch {
+      getSelection().selectAllChildren(document.getElementById("code"));
+      document.getElementById("copy").textContent = "上のコードを選びました。コピーしてください";
+    }
+  }
+  document.getElementById("copy").addEventListener("click", copy);
+  addEventListener("hashchange", show);
+  show();
+</script>
+</body>
+</html>
